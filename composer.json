@@ -1,0 +1,9 @@
+{
+    "name": "commithub/commithub",
+    "type": "project",
+    "require": {
+        "php": "^8.2",
+        "bacon/bacon-qr-code": "^3.0",
+        "pragmarx/google2fa": "^8.0"
+    }
+}

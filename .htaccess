@@ -1,0 +1,2 @@
+RewriteEngine On
+RewriteRule ^(?:vendor(?:/|$)|(?:accounts|providers|security|sync|local-git|manage)\.php$|composer\.(?:json|lock)$) - [F,L,NC]

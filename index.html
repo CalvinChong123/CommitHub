@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>CommitHub</title>
+    <link rel="icon" href="data:,">
+    <meta name="referrer" content="no-referrer">
+    <link rel="stylesheet" href="styles.css?v=4">
+    <script defer src="app.js?v=4"></script>
+</head>
+<body>
+    <a class="skip" href="#main">Skip to content</a>
+    <aside class="sidebar" id="navigation" hidden>
+        <a class="brand" href="#activity"><span class="brand-mark" aria-hidden="true">C</span>CommitHub<span class="brand-dot">.</span></a>
+        <nav aria-label="Workspace">
+            <p class="nav-caption">Workspace</p>
+            <a href="#activity" data-view="activity"><span aria-hidden="true">◈</span>Commit activity</a>
+            <a href="#connections" data-view="connections"><span aria-hidden="true">⛓</span>Connections</a>
+            <a href="#security" data-view="security"><span aria-hidden="true">⚙</span>Security</a>
+            <a href="#team" data-view="team" id="team-nav" hidden><span aria-hidden="true">♙</span>Team &amp; access</a>
+        </nav>
+    </aside>
+    <div class="shell" id="shell">
+        <header class="topbar">
+            <div class="breadcrumb">
+                <button class="icon-button menu" id="menu" aria-expanded="false" aria-controls="navigation" aria-label="Toggle navigation" hidden>☰</button>
+                <span class="workspace-crumb" hidden>Workspace</span><span class="workspace-crumb" aria-hidden="true" hidden>/</span><strong id="breadcrumb">CommitHub</strong>
+            </div>
+            <div class="topbar-actions">
+                <span class="connection-label" id="connection-count" aria-live="polite"></span>
+                <span id="signed-in-user" class="signed-in-user" hidden></span>
+                <button class="button" id="sign-out" hidden>Sign out</button>
+                <button class="icon-button" id="theme" aria-label="Use light theme">☀</button>
+            </div>
+        </header>
+        <main id="main" tabindex="-1">
+            <p id="session-status" class="panel auth-card" role="status">Checking your session…</p>
+            <section id="auth-view" class="panel auth-card" aria-labelledby="auth-heading" hidden>
+                <span class="brand-mark" aria-hidden="true">C</span>
+                <h1 id="auth-heading">Sign in to CommitHub</h1>
+                <p id="auth-description">Sign in to view the commit activity for your connected accounts.</p>
+                <p id="auth-status" class="notice" role="status" hidden></p>
+                <form id="auth-form" method="post">
+                    <label><span class="control-label">CommitHub username</span><input name="username" type="text" required minlength="3" maxlength="32" autocomplete="username" autocapitalize="none" spellcheck="false"></label>
+                    <label><span class="control-label">Password</span><input name="password" type="password" required maxlength="72" autocomplete="current-password" aria-describedby="auth-password-hint"></label>
+                    <div id="owner-code" hidden>
+                        <label><span class="control-label">Local setup code</span><input name="setupCode" type="password" autocomplete="off"></label>
+                        <small>Open <code>C:\laragon\usr\commithub\owner-setup.txt</code> on this computer. If the file is missing, run <code>php manage.php setup-owner</code> in the CommitHub folder.</small>
+                    </div>
+                    <button class="button primary" id="auth-submit" type="submit" disabled>Sign in</button>
+                </form>
+                <button class="button auth-switch" id="auth-switch" type="button" hidden disabled>Set up first owner</button>
+            </section>
+            <section id="challenge-view" class="panel auth-card" aria-labelledby="challenge-heading" hidden>
+                <span class="brand-mark" aria-hidden="true">C</span>
+                <h1 id="challenge-heading">Verify your authenticator</h1>
+                <p>Enter the six-digit code from your authenticator app.</p>
+                <p id="challenge-status" class="notice" role="status" hidden></p>
+                <form id="challenge-form" method="post">
+                    <label><span class="control-label">Authenticator code</span><input name="code" type="text" autocomplete="one-time-code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required></label>
+                    <button class="button primary" type="submit">Verify and sign in</button>
+                </form>
+                <button class="button auth-switch" id="challenge-cancel" type="button">Back to sign in</button>
+            </section>
+            <div id="activity-view" hidden>
+                <div class="page-heading">
+                    <div><h1>Commit activity</h1><p>See your commits across repositories.</p></div>
+                    <div class="heading-actions">
+                        <select id="history-source" aria-label="Commit history source" hidden><option value="local">Local Git</option><option value="remote">GitHub and GitLab</option></select>
+                        <button class="button" id="refresh" hidden>Sync again</button>
+                        <a class="button primary" href="#connections" id="connection-link" hidden>Manage connections</a>
+                    </div>
+                </div>
+                <p id="activity-status" class="notice" role="status" hidden></p>
+                <div id="sync-warnings" class="notice warning" hidden></div>
+                <section class="panel landing" id="connect-first" hidden>
+                    <h2>Set up a Git source</h2>
+                    <p>Read commits from this computer or connect a GitHub or GitLab account.</p>
+                    <a class="button primary" href="#connections">Set up a connection</a>
+                </section>
+                <div id="activity-data" hidden>
+                <section class="panel filter-panel" aria-label="Activity filters">
+                    <div>
+                        <p class="control-label" id="range-label">Date range</p>
+                        <div class="segments" role="group" aria-labelledby="range-label">
+                            <button data-range="7">7 days</button>
+                            <button data-range="14">14 days</button>
+                            <button data-range="30">30 days</button>
+                            <button data-range="custom">Custom</button>
+                        </div>
+                    </div>
+                    <form id="date-form" class="dates">
+                        <label class="date-field"><span class="control-label">From</span><input id="start" type="date" min="1970-01-01" max="2099-12-31" required></label>
+                        <label class="date-field"><span class="control-label">Through</span><input id="end" type="date" min="1970-01-01" max="2099-12-31" required></label>
+                        <button class="button" type="submit">Apply</button>
+                    </form>
+                </section>
+                <p class="range-note" id="range-note"></p>
+                <p class="range-note" id="github-scope" hidden></p>
+                <div class="stats" aria-label="Activity overview" aria-live="polite">
+                    <div class="panel stat"><div class="stat-label">Total commits <span aria-hidden="true">◈</span></div><strong id="commit-count">0</strong><small>In the selected period</small></div>
+                    <div class="panel stat"><div class="stat-label">Active projects <span aria-hidden="true">▤</span></div><strong id="project-count">0</strong><small>Repositories with commits</small></div>
+                    <div class="panel stat"><div class="stat-label">Active days <span aria-hidden="true">▦</span></div><strong id="day-count">0</strong><small id="day-detail"></small></div>
+                </div>
+                <section class="panel" aria-labelledby="chart-title">
+                    <div class="panel-heading chart-heading">
+                        <div><h2 id="chart-title">Activity over time</h2><p id="chart-description">Commits by day</p></div>
+                        <span class="legend"><span></span> Commits</span>
+                    </div>
+                    <div id="chart"></div>
+                </section>
+                <section class="panel projects" aria-labelledby="projects-title">
+                    <div class="panel-heading project-heading">
+                        <div><h2 id="projects-title">Commits by project <span class="badge" id="project-badge">0</span></h2><p>Expand a project to select individual commits.</p></div>
+                        <div class="project-filters">
+                            <input id="search" type="search" aria-label="Search projects" placeholder="Search projects…">
+                            <select id="provider" aria-label="Filter by provider"><option value="all">All providers</option><option>GitHub</option><option>GitLab</option></select>
+                        </div>
+                    </div>
+                    <div class="commit-actions">
+                        <label><input id="select-shown-commits" type="checkbox" disabled> Select all shown</label>
+                        <button class="button" id="copy-commits" type="button" disabled>Copy titles</button>
+                        <p id="copy-status" role="status" hidden></p>
+                    </div>
+                    <div id="project-list"></div>
+                </section>
+                </div>
+            </div>
+            <div id="connections-view" hidden>
+                <div class="page-heading"><div><h1>Connections</h1><p>Choose where to import your commit history.</p></div><a class="button" href="#activity">Back to activity</a></div>
+                <p id="connection-status" class="notice" role="status" hidden></p>
+                <section class="panel" id="local-git-card" aria-labelledby="local-git-title" hidden>
+                    <div class="panel-heading"><div><h2 id="local-git-title">Local Git</h2><p>Read repositories on this computer, including commits you haven’t pushed.</p></div></div>
+                    <div class="provider-card">
+                        <div class="provider-row">
+                            <span class="repo-icon" aria-hidden="true">Git</span>
+                            <div><h3>Repository directory</h3><p id="local-git-status"></p></div>
+                            <button type="button" class="button" id="local-git-disconnect" hidden>Disconnect</button>
+                        </div>
+                        <div class="provider-options">
+                            <p id="local-git-mfa" hidden><a href="#security">Set up two-factor authentication</a> to enable Local Git.</p>
+                            <form id="local-git-form" class="stack-form" method="post" hidden>
+                                <label><span class="control-label">Local path</span><input name="directory" type="text" autocomplete="off" spellcheck="false" required></label>
+                                <p id="local-git-directory-help"></p>
+                                <label><span class="control-label">Git author emails</span><input name="emails" type="text" autocomplete="off" spellcheck="false" aria-describedby="local-git-emails-help"></label>
+                                <p id="local-git-emails-help">Leave blank to use your global Git email. Separate multiple addresses with commas.</p>
+                                <button type="submit" class="button primary" id="local-git-save">Enable Local Git</button>
+                            </form>
+                        </div>
+                    </div>
+                </section>
+                <section class="panel" aria-labelledby="providers-title">
+                    <div class="panel-heading"><div><h2 id="providers-title">Git providers</h2><p>Choose the accounts whose commits you want to track.</p></div></div>
+                    <div id="providers"></div>
+                </section>
+            </div>
+            <div id="security-view" hidden>
+                <div class="page-heading"><div><h1>Security</h1><p>Manage verification for your CommitHub account.</p></div></div>
+                <p id="security-status" class="notice" role="status" hidden></p>
+                <section class="panel landing security-card">
+                    <h2>Two-factor authentication</h2>
+                    <p id="mfa-description">Set up an authenticator before changing connections or managing users.</p>
+                    <form id="mfa-start" class="stack-form" method="post">
+                        <label><span class="control-label">Current password</span><input name="password" type="password" autocomplete="current-password" required></label>
+                        <button class="button primary" type="submit">Set up authenticator</button>
+                    </form>
+                    <div id="mfa-pairing" hidden>
+                        <p>Scan this code in your authenticator, then enter the six-digit code.</p>
+                        <img id="mfa-qr" width="220" height="220" alt="Authenticator setup QR code">
+                        <details><summary>Enter the setup key manually</summary><code id="mfa-secret"></code></details>
+                        <form id="mfa-confirm" class="stack-form" method="post">
+                            <label><span class="control-label">Authenticator code</span><input name="code" type="text" autocomplete="one-time-code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required></label>
+                            <button class="button primary" type="submit">Enable two-factor authentication</button>
+                        </form>
+                    </div>
+                </section>
+                <section id="owner-invite" class="panel landing security-card" hidden>
+                    <h2>First owner setup</h2>
+                    <p>Use this account as the first administrator for this installation.</p>
+                    <a class="button" href="#owner-setup">Set up first owner</a>
+                </section>
+            </div>
+            <div id="team-view" hidden>
+                <div class="page-heading"><div><h1>Team &amp; access</h1><p>Create accounts for people who can use this installation.</p></div></div>
+                <p id="team-status" class="notice" role="status" hidden></p>
+                <section class="panel landing security-card">
+                    <h2>Create a member account</h2>
+                    <p id="team-mfa" hidden><a class="settings-link" href="#security">Set up two-factor authentication</a> to manage accounts.</p>
+                    <form id="member-form" class="stack-form" method="post" hidden>
+                        <label><span class="control-label">Member username</span><input name="username" type="text" minlength="3" maxlength="32" autocomplete="off" required></label>
+                        <label><span class="control-label">Initial password</span><input name="password" type="password" minlength="12" maxlength="72" autocomplete="new-password" required></label>
+                        <label><span class="control-label">Role</span><select name="role"><option value="member">Member</option><option value="admin">Admin</option></select></label>
+                        <button class="button primary" type="submit">Create member</button>
+                    </form>
+                </section>
+            </div>
+        </main>
+    </div>
+    <template id="provider-template">
+        <section class="provider-card">
+            <div class="provider-row">
+                <span class="repo-icon" aria-hidden="true"></span>
+                <div><h3></h3><p class="provider-account"></p></div>
+                <button class="button disconnect" hidden>Disconnect</button>
+            </div>
+            <div class="provider-options">
+                <button class="button oauth" hidden></button>
+                <details class="oauth-setup" hidden>
+                    <summary>Set up OAuth</summary>
+                    <p class="oauth-help"></p>
+                    <code class="callback-url"></code>
+                    <p><a class="oauth-registration" target="_blank" rel="noopener">Register CommitHub ↗</a> · <a href="SETUP.md" target="_blank" rel="noopener">Local setup guide ↗</a></p>
+                    <form class="oauth-config stack-form" method="post" hidden>
+                        <label><span class="control-label">Client ID</span><input name="clientId" type="text" autocomplete="off" maxlength="256" required></label>
+                        <label><span class="control-label">Client Secret</span><input name="clientSecret" type="password" autocomplete="off" required></label>
+                        <button class="button" type="submit">Save OAuth configuration</button>
+                    </form>
+                </details>
+                <details class="github-token" hidden>
+                    <summary>Use a GitHub access token</summary>
+                    <p>Select a resource owner and the repositories you want to include. Grant <strong>Contents → Read-only</strong> to read their commits. <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener noreferrer">Generate a fine-grained token ↗</a></p>
+                    <p class="github-token-mfa" hidden><a href="#security">Set up two-factor authentication</a> before connecting your token.</p>
+                    <form class="github-token-form stack-form" method="post">
+                        <label><span class="control-label">Fine-grained access token</span><input name="token" type="password" autocomplete="off" spellcheck="false" maxlength="1024" required></label>
+                        <button class="button primary" type="submit">Connect with token</button>
+                    </form>
+                </details>
+                <details class="alias-details" hidden>
+                    <summary>Additional commit emails</summary>
+                    <p>Add any other addresses you use in Git. Separate multiple addresses with commas.</p>
+                    <form class="connection-form alias-form">
+                        <label><span class="control-label">Commit email addresses</span><input name="aliases" type="text" autocomplete="off" placeholder="you@example.com"></label>
+                        <button type="submit" class="button">Save</button>
+                    </form>
+                </details>
+            </div>
+        </section>
+    </template>
+</body>
+</html>
